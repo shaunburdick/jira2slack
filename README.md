@@ -71,9 +71,7 @@ Special thanks to Kyle Farris for his [JIRA to Markdown library](https://github.
 
 ## Contributing
 
-1. Create a new branch, please don't work in main directly.
-2. Add failing tests for the change you want to make (if applicable). Run `npm test` to see the tests fail.
-3. Fix stuff.
-4. Run `npm test` to see if the tests pass. Repeat steps 2-4 until done.
-5. Update the documentation to reflect any changes.
-6. Push to your fork and submit a pull request.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, the branch and pull-request
+workflow, and how to run the tests. For a security vulnerability, see
+[SECURITY.md](SECURITY.md) — please do not open a public issue for security
+reports.
