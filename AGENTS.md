@@ -21,6 +21,17 @@ no `src/`, and no tsconfig.
   to npm via JS-DevTools/npm-publish (`GH_J2S_NPM_TOKEN` secret) only when
   the `package.json` version is not yet on npm. Merging a version bump to
   `main` is a release; do not bump the version unless the task asks.
+- `CONTRIBUTING.md` — contributor setup and workflow (branch off `main`,
+  failing test first, `npm test`, PR against `main`). Keep its commands in
+  sync with the scripts in `package.json` and the checks above; the README's
+  "Contributing" section is only a pointer to it.
+- `SECURITY.md` — private security reporting by email to the maintainer
+  address published in `package.json` (`github@shaunburdick.com`). GitHub
+  private vulnerability reporting is not enabled for this repo (verify with
+  `gh api repos/shaunburdick/jira2slack/vulnerability-reporting` before
+  linking to it; it returned 404), so do not document it as a channel. Keep
+  the supported-versions line minimal: fixes ship as new npm releases from
+  `main`.
 
 ## Setup and checks
 
@@ -45,8 +56,8 @@ conversion behaviour and needs its own change with tests, not a silent fix.
 ## Conventions
 
 - Default branch is `main`. Never commit to it directly; branch off `main`
-  and open a PR against `main` (README "Contributing" asks for a failing
-  test first). A stale `origin/master` remote branch predates the rename to
+  and open a PR against `main` (CONTRIBUTING.md asks for a failing test
+  first). A stale `origin/master` remote branch predates the rename to
   `main` — ignore it. There is no PR template, CODEOWNERS, or Dependabot
   config in this repo.
 - CommonJS is intentional: no `"type": "module"` in `package.json`, entry
