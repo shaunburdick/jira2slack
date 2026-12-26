@@ -16,7 +16,7 @@ no `src/`, and no tsconfig.
 - `eslint.config.mjs` — flat config spreading the `js` layer of
   `eslint-config-shaunburdick`, plus scoped overrides explained below.
 - `.github/workflows/test.yml` — on push/PR to `main`: Node 22.x/24.x/26.x
-  matrix, `npm ci`, `npm test`, coverage to Coveralls.
+  matrix, `npm ci`, `npm test`.
 - `.github/workflows/publish.yml` — on push to `main`: tests, then publishes
   to npm via JS-DevTools/npm-publish (`GH_J2S_NPM_TOKEN` secret) only when
   the `package.json` version is not yet on npm. Merging a version bump to
@@ -25,16 +25,15 @@ no `src/`, and no tsconfig.
 ## Setup and checks
 
 Development tooling needs Node `^20.19.0 || ^22.13.0 || >=24` (eslint 10 and
-eslint-config-shaunburdick 11 engines; nyc 18 needs `20 || >=22`). The
-library code itself is plain older-style JavaScript with no dependencies.
+eslint-config-shaunburdick 11 engines). The library code itself is plain
+older-style JavaScript with no dependencies.
 
 ```sh
 npm ci            # install from package-lock.json
-npm test          # eslint . then nyc --all node test.js (45 assertions)
+npm test          # eslint . then node test.js (45 assertions)
 npm run lint      # eslint .
 npm run lint:fix  # eslint . --fix
-npm run unit      # tape suite under nyc (index.js only, 100% coverage)
-npm run coverage  # nyc report --reporter=lcovonly (after a unit run)
+npm run unit      # tape suite
 npm audit         # must report 0 vulnerabilities
 npm outdated      # must report no outdated direct dependencies
 ```
@@ -58,18 +57,13 @@ conversion behaviour and needs its own change with tests, not a silent fix.
   `unicorn/no-negated-condition` on `index.js`), for the tape fixtures in
   `test.js` (root-level, so the shared config's test-file patterns miss it;
   repeated literals/URLs are the point of the fixture), and to exclude
-  `index.d.ts` (hand-written, unlinted as under ESLint 9) and generated
-  `coverage/` output. Fix code rather than adding `eslint-disable`
-  comments; change the config with a reason when a rule truly does not fit.
+  `index.d.ts` (hand-written, unlinted as under ESLint 9). Fix code rather
+  than adding `eslint-disable` comments; change the config with a reason
+  when a rule truly does not fit.
 - Style comes from the shared config (`@stylistic` rules) and
   `.editorconfig`: 4-space indent, single quotes, semicolons. Run
   `npm run lint:fix` and review the diff.
-- Keep `npm audit` at 0. `package.json` `overrides` pin `glob`/`minimatch`
-  under `nyc`/`test-exclude` to patched majors because nyc 18 pins the
-  vulnerable `glob ^13`/`minimatch ^10`; drop the overrides once nyc bumps
-  those deps upstream, then re-run `npm test`, `npm audit`, and coverage.
-  Do not widen the overrides globally (tape's old `glob`/`minimatch` are
-  not flagged).
+- Keep `npm audit` at 0.
 - GitHub Actions are pinned to full commit SHAs with a `# vX.Y.Z` comment;
   keep that style when updating them, and keep `permissions: contents: read`.
 - When signatures change, update `index.js`, `index.d.ts`, the `README.md`

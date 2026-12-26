@@ -10,11 +10,9 @@
   ],
   "scripts": {
     "test": "npm run lint && npm run unit",
-    "unit": "nyc --all node test.js",
+    "unit": "node test.js",
     "lint": "eslint .",
-    "lint:fix": "npm run lint -- --fix",
-    "coverage": "nyc report --reporter=lcovonly",
-    "coverage-report": "nyc report --reporter=html"
+    "lint:fix": "npm run lint -- --fix"
   },
   "repository": {
     "type": "git",
@@ -35,22 +33,6 @@
     "eslint": "^10.17.0",
     "eslint-config-shaunburdick": "^11.3.0",
     "globals": "^17.15.1",
-    "nyc": "^18.0.0",
     "tape": "^5.11.0"
-  },
-  "overrides": {
-    "nyc": {
-      "glob": "^15.0.15",
-      "minimatch": "^11.0.27"
-    },
-    "test-exclude": {
-      "glob": "^15.0.15",
-      "minimatch": "^11.0.27"
-    }
-  },
-  "nyc": {
-    "include": [
-      "index.js"
-    ]
   }
 }

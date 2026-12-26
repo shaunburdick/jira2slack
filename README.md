@@ -1,6 +1,6 @@
 # JIRA 2 Slack
 
-[![npm version](https://badge.fury.io/js/jira2slack.svg)](https://badge.fury.io/js/jira2slack) [![Build Status](https://github.com/shaunburdick/jira2slack/actions/workflows/test.yml/badge.svg)](https://github.com/shaunburdick/jira2slack/actions/workflows/test.yml) [![Coverage Status](https://coveralls.io/repos/github/shaunburdick/jira2slack/badge.svg?branch=main)](https://coveralls.io/github/shaunburdick/jira2slack?branch=main)
+[![npm version](https://badge.fury.io/js/jira2slack.svg)](https://badge.fury.io/js/jira2slack) [![Build Status](https://github.com/shaunburdick/jira2slack/actions/workflows/test.yml/badge.svg)](https://github.com/shaunburdick/jira2slack/actions/workflows/test.yml)
 
 Library to convert between JIRA markup and Slack markup
 
