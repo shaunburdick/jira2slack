@@ -29,7 +29,7 @@
             needs: test
             runs-on: ubuntu-latest
             permissions:
-                contents: read
+                contents: write
                 id-token: write
 
             steps:
@@ -45,3 +45,10 @@
                 - if: ${{ steps.publish.outputs.type }}
                   run: |
                     echo "Version changed! Published ${{ steps.publish.outputs.type }} version: ${{ steps.publish.outputs.id  }}"
+                - name: Create GitHub Release
+                  if: ${{ steps.publish.outputs.type }}
+                  env:
+                      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                      RELEASE_TAG: v${{ steps.publish.outputs.version }}
+                      RELEASE_TARGET: ${{ github.sha }}
+                  run: gh release create "$RELEASE_TAG" --target "$RELEASE_TARGET" --generate-notes --title "$RELEASE_TAG"

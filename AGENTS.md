@@ -22,8 +22,10 @@ no `src/`, and no tsconfig.
   its bundled npm CLI with no version checks or pins. The npm package must
   register trusted publisher owner `shaunburdick`, repo `jira2slack`, workflow
   filename `publish.yml`. It publishes only when the `package.json` version
-  is not yet on npm. Merging a version bump to `main` is a release; do not
-  bump the version unless the task asks.
+  is not yet on npm. When (and only when) it publishes a new version, it also
+  creates the Git tag `v<version>` at the publishing commit and a non-draft
+  GitHub Release with auto-generated notes. Merging a version bump to `main`
+  is a release; do not bump the version unless the task asks.
 - `.github/workflows/codeql.yml` — advanced-setup CodeQL on push/PR to
   `main` plus a weekly schedule: `javascript-typescript` with
   `build-mode: none` (nothing to compile, so no build step), uploading
@@ -93,9 +95,10 @@ content backtracked exponentially. `test.js` pins that shape.
   `npm run lint:fix` and review the diff.
 - Keep `npm audit` at 0.
 - GitHub Actions are pinned to full commit SHAs with a `# vX.Y.Z` comment;
-  keep that style when updating them, and keep `permissions: contents: read`
-  (the CodeQL workflow also gets `security-events: write`, which uploading
-  results needs).
+  keep that style when updating them, and keep workflow-level
+  `permissions: contents: read` (the publish job alone escalates to
+  `contents: write` for its tag/release, and the CodeQL workflow also gets
+  `security-events: write`, which uploading results needs).
 - When signatures change, update `index.js`, `index.d.ts`, the `README.md`
   conversion tables, and `test.js` together. Do not change existing test
   expectations to make an implementation change pass.
