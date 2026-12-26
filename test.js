@@ -124,6 +124,24 @@ test('JIRA to Slack: Check Individual Formatting', (assert) => {
     );
 
     assert.equal(
+        J2S.toSlack('http://somewebsite--test--org.com'),
+        'http://somewebsite--test--org.com',
+        'Double-hyphen URL is not strikethrough'
+    );
+
+    assert.equal(
+        J2S.toSlack('[Example|http://somewebsite--test--org.com]'),
+        '<http://somewebsite--test--org.com|Example>',
+        'Double-hyphen URL in named link is not strikethrough'
+    );
+
+    assert.equal(
+        J2S.toSlack('[http://somewebsite--test--org.com]'),
+        '<http://somewebsite--test--org.com>',
+        'Double-hyphen URL in unnamed link is not strikethrough'
+    );
+
+    assert.equal(
         J2S.toSlack('Code: {code}some code{code}\n'),
         'Code: ```some code```\n',
         'Code'

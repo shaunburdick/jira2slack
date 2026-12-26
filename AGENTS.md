@@ -10,7 +10,7 @@ no `src/`, and no tsconfig.
 
 - `index.js` — the implementation (regex replace chains) and the only runtime
   file shipped, together with `index.d.ts` (see `files` in `package.json`).
-- `test.js` — tape suite at the repo root, 47 assertions with literal
+- `test.js` — tape suite at the repo root, 50 assertions with literal
   expected strings. It characterises the conversions; the tables in
   `README.md` document the same conversions, including which are lossy.
 - `eslint.config.mjs` — flat config spreading the `js` layer of
@@ -53,7 +53,7 @@ older-style JavaScript with no dependencies.
 
 ```sh
 npm ci            # install from package-lock.json
-npm test          # eslint . then node test.js (47 assertions)
+npm test          # eslint . then node test.js (50 assertions)
 npm run lint      # eslint .
 npm run lint:fix  # eslint . --fix
 npm run unit      # tape suite
