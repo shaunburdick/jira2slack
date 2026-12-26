@@ -432,3 +432,21 @@ test('Slack to JIRA: Check All Formatting', (assert) => {
     assert.equal(response, expectedText, 'JIRA Markup should be converted to Slack Markup');
     assert.end();
 });
+
+test('Table Headers: Many || Repetitions Without Trailing ||', (assert) => {
+    const pathological = `${'||'.repeat(30)}x\n`;
+
+    assert.equal(
+        J2S.toSlack(pathological),
+        pathological,
+        'JIRA to Slack Table Header with non-matching trailing content'
+    );
+
+    assert.equal(
+        J2S.toJira(pathological),
+        pathological,
+        'Slack to JIRA Table Header with non-matching trailing content'
+    );
+
+    assert.end();
+});
