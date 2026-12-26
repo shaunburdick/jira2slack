@@ -1,6 +1,79 @@
 'use strict';
 
 /**
+ * Identify a code-like opening tag at a given position, if one starts there
+ *
+ * @param {string} text The text to inspect
+ * @param {number} start Index of a `{` character in the text
+ * @return {?Object} The closing tag, language, and content start, or null
+ */
+function openingTagAt (text, start) {
+    if (text.startsWith('{code:', start)) {
+        const languageStart = start + '{code:'.length;
+        let languageEnd = languageStart;
+        while (languageEnd < text.length && text.charAt(languageEnd) >= 'a' && text.charAt(languageEnd) <= 'z') {
+            languageEnd++;
+        }
+        if (languageEnd === languageStart || text.charAt(languageEnd) !== '}') {
+            return null;
+        }
+        return {
+            contentStart: languageEnd + 1,
+            closeTag: '{code}',
+            language: text.slice(languageStart, languageEnd),
+        };
+    }
+    if (text.startsWith('{code}', start)) {
+        return { contentStart: start + '{code}'.length, closeTag: '{code}', language: '' };
+    }
+    if (text.startsWith('{noformat}', start)) {
+        return { contentStart: start + '{noformat}'.length, closeTag: '{noformat}', language: '' };
+    }
+    if (text.startsWith('{quote}', start)) {
+        return { contentStart: start + '{quote}'.length, closeTag: '{quote}', language: '' };
+    }
+    return null;
+}
+
+/**
+ * Replace paired code, noformat, and quote blocks with placeholders so
+ * their contents stay literal through the conversion chain
+ *
+ * @param {string} text The text to inspect
+ * @param {string} placeholder Unique placeholder prefix for each block
+ * @return {Object} The stripped text and the fenced blocks, in order
+ */
+function extractPairedBlocks (text, placeholder) {
+    const blocks = [];
+    let stripped = '';
+    let cursor = 0;
+    while (cursor < text.length) {
+        const brace = text.indexOf('{', cursor);
+        if (brace === -1) {
+            stripped += text.slice(cursor);
+            break;
+        }
+        const opening = openingTagAt(text, brace);
+        if (!opening) {
+            stripped += text.slice(cursor, brace + 1);
+            cursor = brace + 1;
+            continue;
+        }
+        const closeStart = text.indexOf(opening.closeTag, opening.contentStart);
+        if (closeStart === -1) {
+            stripped += text.slice(cursor, opening.contentStart);
+            cursor = opening.contentStart;
+            continue;
+        }
+        stripped += text.slice(cursor, brace);
+        blocks.push(`\`\`\`${opening.language}${text.slice(opening.contentStart, closeStart)}\`\`\``);
+        stripped += `${placeholder}${blocks.length - 1}Z`;
+        cursor = closeStart + opening.closeTag.length;
+    }
+    return { blocks, stripped };
+}
+
+/**
  * Convert JIRA markdown to Slack markdown
  *
  * @param {string} jiraMD The JIRA markdown
@@ -10,7 +83,16 @@ function toSlack (jiraMD) {
     let depths = [];
     let lastDepth = 0;
 
-    return jiraMD
+    // The placeholder token is lengthened until it cannot collide with
+    // the input text; paired blocks are restored after the chain below.
+    let placeholder = 'JIRA2SLACKCODEBLOCK';
+    while (jiraMD.includes(placeholder)) {
+        placeholder += 'X';
+    }
+    const extracted = extractPairedBlocks(jiraMD, placeholder);
+    const codeBlocks = extracted.blocks;
+
+    let result = extracted.stripped
         // Quotes
         .replace(/\{quote\}/g, '```')
 
@@ -92,6 +174,12 @@ function toSlack (jiraMD) {
 
         // remove leading-space of table headers and rows
         .replace(/^[ \t]*\|/gm, '|');
+
+    for (let index = codeBlocks.length - 1; index >= 0; index--) {
+        result = result.split(`${placeholder}${index}Z`).join(codeBlocks[index]);
+    }
+
+    return result;
 }
 
 /**

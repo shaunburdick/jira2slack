@@ -25,7 +25,7 @@ npm ci
 1. Branch off `main`. Never commit directly to `main`; open a pull request
    against `main` when the change is ready.
 2. For a behaviour change, add a failing test first in `test.js` (the tape
-   suite at the repo root, 45 assertions with literal expected strings) and
+   suite at the repo root, 59 assertions with literal expected strings) and
    run `npm test` to see it fail. Don't change existing test expectations to
    make an implementation change pass.
 3. Make the change in `index.js`. Keep it CommonJS to match the existing
