@@ -10,7 +10,7 @@ no `src/`, and no tsconfig.
 
 - `index.js` — the implementation (regex replace chains) and the only runtime
   file shipped, together with `index.d.ts` (see `files` in `package.json`).
-- `test.js` — tape suite at the repo root, 45 assertions with literal
+- `test.js` — tape suite at the repo root, 47 assertions with literal
   expected strings. It characterises the conversions; the tables in
   `README.md` document the same conversions, including which are lossy.
 - `eslint.config.mjs` — flat config spreading the `js` layer of
@@ -24,6 +24,14 @@ no `src/`, and no tsconfig.
   filename `publish.yml`. It publishes only when the `package.json` version
   is not yet on npm. Merging a version bump to `main` is a release; do not
   bump the version unless the task asks.
+- `.github/workflows/codeql.yml` — advanced-setup CodeQL on push/PR to
+  `main` plus a weekly schedule: `javascript-typescript` with
+  `build-mode: none` (nothing to compile, so no build step), uploading
+  results with `security-events: write`. It takes over only once the
+  maintainer disables the default setup in repo settings (Settings →
+  Advanced Security → CodeQL analysis → ⋯ → Switch to advanced →
+  Disable CodeQL); while default setup is enabled it overrides advanced
+  configurations, so the workflow file alone does not switch scanning.
 - `CONTRIBUTING.md` — contributor setup and workflow (branch off `main`,
   failing test first, `npm test`, PR against `main`). Keep its commands in
   sync with the scripts in `package.json` and the checks above; the README's
@@ -45,7 +53,7 @@ older-style JavaScript with no dependencies.
 
 ```sh
 npm ci            # install from package-lock.json
-npm test          # eslint . then node test.js (45 assertions)
+npm test          # eslint . then node test.js (47 assertions)
 npm run lint      # eslint .
 npm run lint:fix  # eslint . --fix
 npm run unit      # tape suite
@@ -53,9 +61,14 @@ npm audit         # must report 0 vulnerabilities
 npm outdated      # must report no outdated direct dependencies
 ```
 
-`npm test` currently prints 3 `security/detect-unsafe-regex` warnings for
-`index.js` and still exits 0. Leave them: rewriting those regexes changes
-conversion behaviour and needs its own change with tests, not a silent fix.
+`npm test` currently prints 1 `security/detect-unsafe-regex` warning for
+`index.js` (the line 76 code-block pattern) and still exits 0. Leave it:
+rewriting that regex changes conversion behaviour and needs its own change
+with tests, not a silent fix. The two table-header regexes that CodeQL
+flagged as `js/redos` have been rewritten without the nested quantifier
+(`(\|\|.*\|\|)` in place of `((?:\|\|.*?)+\|\|)`); do not reintroduce the
+nested form — a line of many `||` repetitions with non-matching trailing
+content backtracked exponentially. `test.js` pins that shape.
 
 ## Conventions
 
@@ -80,7 +93,9 @@ conversion behaviour and needs its own change with tests, not a silent fix.
   `npm run lint:fix` and review the diff.
 - Keep `npm audit` at 0.
 - GitHub Actions are pinned to full commit SHAs with a `# vX.Y.Z` comment;
-  keep that style when updating them, and keep `permissions: contents: read`.
+  keep that style when updating them, and keep `permissions: contents: read`
+  (the CodeQL workflow also gets `security-events: write`, which uploading
+  results needs).
 - When signatures change, update `index.js`, `index.d.ts`, the `README.md`
   conversion tables, and `test.js` together. Do not change existing test
   expectations to make an implementation change pass.
