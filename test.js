@@ -184,8 +184,8 @@ test('JIRA to Slack: Check Individual Formatting', (assert) => {
     );
 
     assert.equal(
-        // eslint-disable-next-line @stylistic/max-len
-        J2S.toSlack('Multiple Colors: {color:white}This is white text{color}\n{color:black}This is black text{color} {color: gray}This is gray\ntext{color}'),
+        J2S.toSlack('Multiple Colors: {color:white}This is white text{color}\n' +
+            '{color:black}This is black text{color} {color: gray}This is gray\ntext{color}'),
         'Multiple Colors: This is white text\nThis is black text This is gray\ntext',
         'Multiple Colors'
     );

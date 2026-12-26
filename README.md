@@ -10,7 +10,7 @@ Library to convert between JIRA markup and Slack markup
 const J2S = require('jira2slack');
 
 const slackMD = J2S.toSlack('*This* _is_ -some- ^over^ ~formatted~ {{text}}');
-// *This* _is_ ~some~ ^over -formatted- `text`
+// *This* _is_ ~some~ ^over _formatted `text`
 ```
 
 ## Conversions
@@ -28,7 +28,7 @@ Below are the conversions that are made:
 | Unordered Dash List | `- Bulleted Dash List`<br>`- Bulleted Dash List`<br>`- Bulleted Dash List` | `• Bulleted Dash List`<br>`• Bulleted Dash List`<br>`• Bulleted Dash List` | Yes | Ambigious result from Bulleted list so reversal results in use of astericks |
 |Ordered List | `# Numbered List`<br>`## Indented more`<br>`## Indented more`<br>`### Indented morer`<br>`### Indented morer`<br>`### Indented morer`<br>`## Indented more`<br>`# Indented less` | `1. Numbered List`<br>`..1. Indented more`<br>`..2. Indented more`<br>`....1. Indented morer`<br>`....2. Indented morer`<br>`....3. Indented morer`<br>`..3. Indented more`<br>`2. Indented less` | No | [[1]](notes)[[2]](notes) |
 | Monospaced | `{{code}}` | `` `code` `` | No | |
-| Citations | `??citation??` | `-- citation_` | Yes | Slack doesn't have citations, but I can replicate resulting format |
+| Citations | `??citation??` | `_-- citation_` | Yes | Slack doesn't have citations, but I can replicate resulting format |
 | Subscript | `~subscript~` | `_subscript` | Yes | Slack doesn't have subscript, but I denote it with a single underscore |
 | Superscript | `^superscript^` | `^superscript` | Yes | Slack doesn't have superscript, but I denote it with a single carret |
 | Strikethrough | `-strikethrough-` | `~strikethrough~` | Sometimes | [[1]](notes) |
@@ -71,7 +71,7 @@ Special thanks to Kyle Farris for his [JIRA to Markdown library](https://github.
 
 ## Contributing
 
-1. Create a new branch, please don't work in master directly.
+1. Create a new branch, please don't work in main directly.
 2. Add failing tests for the change you want to make (if applicable). Run `npm test` to see the tests fail.
 3. Fix stuff.
 4. Run `npm test` to see if the tests pass. Repeat steps 2-4 until done.
