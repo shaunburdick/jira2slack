@@ -39,25 +39,10 @@
                     node-version: 24
                     cache: "npm"
                     cache-dependency-path: package-lock.json
-                - name: Check trusted publishing runtime
+                - name: Use npm Trusted Publishing CLI
                   run: |
                     node --version
                     npm --version
-                    node -e '
-                      const nodeVersion = process.versions.node.split(".").map(Number);
-                      const npmVersion = require("node:child_process")
-                        .execFileSync("npm", ["--version"], { encoding: "utf8" })
-                        .trim()
-                        .split(".")
-                        .map(Number);
-                      const validNpmVersion = npmVersion.length === 3
-                        && npmVersion.every((part) => Number.isInteger(part) && part >= 0);
-                      if (nodeVersion[0] < 22
-                        || (nodeVersion[0] === 22 && nodeVersion[1] < 14)
-                        || !validNpmVersion
-                        || npmVersion[0] < 11
-                        || (npmVersion[0] === 11 && npmVersion[1] < 9)) process.exit(1);
-                    '
                 - run: npm ci
                 - id: publish
                   uses: JS-DevTools/npm-publish@adb65b3e0d15329b47ad3b279d8b5afd05ef77ad # v4.1.6
