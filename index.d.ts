@@ -7,7 +7,7 @@
 export function toSlack(jiraMD: string): string;
 
 /**
- * Convert JIRA markdown to Slack markdown
+ * Convert Slack markdown to JIRA markdown
  *
  * @param slackMD The Slack markdown
  * @return The JIRA markdown

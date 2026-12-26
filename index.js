@@ -95,7 +95,7 @@ function toSlack (jiraMD) {
 }
 
 /**
- * Convert JIRA markdown to Slack markdown
+ * Convert Slack markdown to JIRA markdown
  *
  * @param {string} slackMD The Slack markdown
  * @return {string} The JIRA markdown

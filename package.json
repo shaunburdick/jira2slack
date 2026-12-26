@@ -4,13 +4,17 @@
   "description": "Library to convert between JIRA markup and Slack markup",
   "main": "index.js",
   "types": "index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts"
+  ],
   "scripts": {
     "test": "npm run lint && npm run unit",
     "unit": "nyc --all node test.js",
     "lint": "eslint .",
     "lint:fix": "npm run lint -- --fix",
     "coverage": "nyc report --reporter=lcovonly",
-    "coverage-report": "nyc report --reporter=html && open coverage/index.html"
+    "coverage-report": "nyc report --reporter=html"
   },
   "repository": {
     "type": "git",
@@ -28,16 +32,21 @@
   },
   "homepage": "https://github.com/shaunburdick/jira2slack#readme",
   "devDependencies": {
-    "eslint": "^9.17.0",
-    "eslint-config-shaunburdick": "^2.0.1",
-    "globals": "^15.14.0",
-    "nyc": "^15.1.0",
-    "tape": "^5.5.3"
+    "eslint": "^10.17.0",
+    "eslint-config-shaunburdick": "^11.3.0",
+    "globals": "^17.15.1",
+    "nyc": "^18.0.0",
+    "tape": "^5.11.0"
   },
-  "semistandard": {
-    "ignore": [
-      "coverage"
-    ]
+  "overrides": {
+    "nyc": {
+      "glob": "^15.0.15",
+      "minimatch": "^11.0.27"
+    },
+    "test-exclude": {
+      "glob": "^15.0.15",
+      "minimatch": "^11.0.27"
+    }
   },
   "nyc": {
     "include": [

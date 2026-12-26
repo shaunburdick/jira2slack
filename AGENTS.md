@@ -1,0 +1,78 @@
+# jira2slack
+
+Zero-runtime-dependency CommonJS library converting between JIRA markup and
+Slack markup. The whole public API is two string-to-string functions in
+`index.js`: `toSlack(jiraMD)` and `toJira(slackMD)`. `index.d.ts` carries
+hand-written declarations for the same two functions; there is no build step,
+no `src/`, and no tsconfig.
+
+## Layout
+
+- `index.js` — the implementation (regex replace chains) and the only runtime
+  file shipped, together with `index.d.ts` (see `files` in `package.json`).
+- `test.js` — tape suite at the repo root, 45 assertions with literal
+  expected strings. It characterises the conversions; the tables in
+  `README.md` document the same conversions, including which are lossy.
+- `eslint.config.mjs` — flat config spreading the `js` layer of
+  `eslint-config-shaunburdick`, plus scoped overrides explained below.
+- `.github/workflows/test.yml` — on push/PR to `main`: Node 22.x/24.x/26.x
+  matrix, `npm ci`, `npm test`, coverage to Coveralls.
+- `.github/workflows/publish.yml` — on push to `main`: tests, then publishes
+  to npm via JS-DevTools/npm-publish (`GH_J2S_NPM_TOKEN` secret) only when
+  the `package.json` version is not yet on npm. Merging a version bump to
+  `main` is a release; do not bump the version unless the task asks.
+
+## Setup and checks
+
+Development tooling needs Node `^20.19.0 || ^22.13.0 || >=24` (eslint 10 and
+eslint-config-shaunburdick 11 engines; nyc 18 needs `20 || >=22`). The
+library code itself is plain older-style JavaScript with no dependencies.
+
+```sh
+npm ci            # install from package-lock.json
+npm test          # eslint . then nyc --all node test.js (45 assertions)
+npm run lint      # eslint .
+npm run lint:fix  # eslint . --fix
+npm run unit      # tape suite under nyc (index.js only, 100% coverage)
+npm run coverage  # nyc report --reporter=lcovonly (after a unit run)
+npm audit         # must report 0 vulnerabilities
+npm outdated      # must report no outdated direct dependencies
+```
+
+`npm test` currently prints 3 `security/detect-unsafe-regex` warnings for
+`index.js` and still exits 0. Leave them: rewriting those regexes changes
+conversion behaviour and needs its own change with tests, not a silent fix.
+
+## Conventions
+
+- Default branch is `main`. Never commit to it directly; branch off `main`
+  and open a PR against `main` (README "Contributing" asks for a failing
+  test first). A stale `origin/master` remote branch predates the rename to
+  `main` — ignore it. There is no PR template, CODEOWNERS, or Dependabot
+  config in this repo.
+- CommonJS is intentional: no `"type": "module"` in `package.json`, entry
+  consumed via `require()`. Converting to ESM is a breaking API change.
+- The scoped rules in `eslint.config.mjs` exist for that reason and for the
+  legacy conversion chains (`unicorn/prefer-module`,
+  `unicorn/prefer-string-replace-all`, `unicorn/new-for-builtins`,
+  `unicorn/no-negated-condition` on `index.js`), for the tape fixtures in
+  `test.js` (root-level, so the shared config's test-file patterns miss it;
+  repeated literals/URLs are the point of the fixture), and to exclude
+  `index.d.ts` (hand-written, unlinted as under ESLint 9) and generated
+  `coverage/` output. Fix code rather than adding `eslint-disable`
+  comments; change the config with a reason when a rule truly does not fit.
+- Style comes from the shared config (`@stylistic` rules) and
+  `.editorconfig`: 4-space indent, single quotes, semicolons. Run
+  `npm run lint:fix` and review the diff.
+- Keep `npm audit` at 0. `package.json` `overrides` pin `glob`/`minimatch`
+  under `nyc`/`test-exclude` to patched majors because nyc 18 pins the
+  vulnerable `glob ^13`/`minimatch ^10`; drop the overrides once nyc bumps
+  those deps upstream, then re-run `npm test`, `npm audit`, and coverage.
+  Do not widen the overrides globally (tape's old `glob`/`minimatch` are
+  not flagged).
+- GitHub Actions are pinned to full commit SHAs with a `# vX.Y.Z` comment;
+  keep that style when updating them, and keep `permissions: contents: read`.
+- When signatures change, update `index.js`, `index.d.ts`, the `README.md`
+  conversion tables, and `test.js` together. Do not change existing test
+  expectations to make an implementation change pass.
+- Commit through `git-agent-commit` so the `Generated-By:` trailer is added.
