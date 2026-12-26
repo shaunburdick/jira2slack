@@ -524,5 +524,17 @@ test('JIRA to Slack: Code-like Blocks Keep Contents Literal', (assert) => {
         'Color markup inside code block is not converted'
     );
 
+    assert.equal(
+        J2S.toSlack('{code}x{code}-strike- end'),
+        '```x```~strike~ end',
+        'Strikethrough abutting a preceding code block still converts'
+    );
+
+    assert.equal(
+        J2S.toSlack('-strike-{code}x{code} end'),
+        '~strike~```x``` end',
+        'Strikethrough abutting a following code block still converts'
+    );
+
     assert.end();
 });

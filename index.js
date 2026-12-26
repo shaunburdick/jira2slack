@@ -41,9 +41,10 @@ function openingTagAt (text, start) {
  *
  * @param {string} text The text to inspect
  * @param {string} placeholder Unique placeholder prefix for each block
+ * @param {string} sentinel Non-word character wrapping each placeholder
  * @return {Object} The stripped text and the fenced blocks, in order
  */
-function extractPairedBlocks (text, placeholder) {
+function extractPairedBlocks (text, placeholder, sentinel) {
     const blocks = [];
     let stripped = '';
     let cursor = 0;
@@ -67,7 +68,7 @@ function extractPairedBlocks (text, placeholder) {
         }
         stripped += text.slice(cursor, brace);
         blocks.push(`\`\`\`${opening.language}${text.slice(opening.contentStart, closeStart)}\`\`\``);
-        stripped += `${placeholder}${blocks.length - 1}Z`;
+        stripped += `${placeholder}${blocks.length - 1}Z${sentinel}`;
         cursor = closeStart + opening.closeTag.length;
     }
     return { blocks, stripped };
@@ -83,13 +84,16 @@ function toSlack (jiraMD) {
     let depths = [];
     let lastDepth = 0;
 
-    // The placeholder token is lengthened until it cannot collide with
-    // the input text; paired blocks are restored after the chain below.
-    let placeholder = 'JIRA2SLACKCODEBLOCK';
+    // The placeholder token is wrapped in a non-word sentinel so a dash
+    // abutting a block still counts as a strikethrough boundary, and is
+    // lengthened until the wrapped token cannot collide with the input;
+    // paired blocks are restored after the chain below.
+    const sentinel = '\u{1}';
+    let placeholder = `${sentinel}JIRA2SLACKCODEBLOCK`;
     while (jiraMD.includes(placeholder)) {
         placeholder += 'X';
     }
-    const extracted = extractPairedBlocks(jiraMD, placeholder);
+    const extracted = extractPairedBlocks(jiraMD, placeholder, sentinel);
     const codeBlocks = extracted.blocks;
 
     let result = extracted.stripped
@@ -176,7 +180,7 @@ function toSlack (jiraMD) {
         .replace(/^[ \t]*\|/gm, '|');
 
     for (let index = codeBlocks.length - 1; index >= 0; index--) {
-        result = result.split(`${placeholder}${index}Z`).join(codeBlocks[index]);
+        result = result.split(`${placeholder}${index}Z${sentinel}`).join(codeBlocks[index]);
     }
 
     return result;
