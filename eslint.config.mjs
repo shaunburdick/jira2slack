@@ -6,8 +6,7 @@ export default [
     {
         // ESLint 9 did not lint .d.ts files; index.d.ts is hand-written
         // declarations with no TS project, so exclude it explicitly.
-        // coverage/ is nyc output, not source.
-        ignores: ['index.d.ts', 'coverage/**'],
+        ignores: ['index.d.ts'],
     },
     {
         files: ['**/*.js'],
