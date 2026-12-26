@@ -63,10 +63,15 @@ npm audit         # must report 0 vulnerabilities
 npm outdated      # must report no outdated direct dependencies
 ```
 
-`npm test` currently prints 1 `security/detect-unsafe-regex` warning for
-`index.js` (the line 162 code-block pattern) and still exits 0. Leave it:
-rewriting that regex changes conversion behaviour and needs its own change
-with tests, not a silent fix. The two table-header regexes that CodeQL
+`npm test` currently prints no `security/detect-unsafe-regex` warnings or
+errors for `index.js` and exits 0. The code-block pattern uses an alternation
+(`(?:\{code\}|\{code:([a-z]+)\})`) in place of the optional group
+`(:([a-z]+))?`, whose nested quantifier safe-regex flags as unsafe; the
+alternation matches the same openings and keeps the greedy content capture.
+Do not delete that replace as dead code: paired blocks are extracted before
+the chain, but the superscript and subscript steps can join split fragments
+(e.g. `^{cod^e}`) into a new `{code}` pair that only this pattern converts.
+The two table-header regexes that CodeQL
 flagged as `js/redos` have been rewritten without the nested quantifier
 (`(\|\|.*\|\|)` in place of `((?:\|\|.*?)+\|\|)`); do not reintroduce the
 nested form — a line of many `||` repetitions with non-matching trailing

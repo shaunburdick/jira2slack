@@ -39,10 +39,7 @@ npm ci
    when a rule truly does not fit.
 6. Run `npm test` to see the tests pass, and keep going until they do.
    `npm test` runs `eslint .` and then the tape suite (`npm run unit` runs
-   the tape suite on its own). It currently prints 3
-   `security/detect-unsafe-regex` warnings for `index.js` and still exits 0;
-   leave those warnings alone, as rewriting those regexes changes conversion
-   behaviour and needs its own change with tests.
+   the tape suite on its own) and should print no warnings or errors.
 7. Update the documentation to reflect any changes.
 8. Push to your fork and submit a pull request against `main`.
 
