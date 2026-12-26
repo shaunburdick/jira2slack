@@ -10,7 +10,7 @@ no `src/`, and no tsconfig.
 
 - `index.js` — the implementation (regex replace chains) and the only runtime
   file shipped, together with `index.d.ts` (see `files` in `package.json`).
-- `test.js` — tape suite at the repo root, 50 assertions with literal
+- `test.js` — tape suite at the repo root, 61 assertions with literal
   expected strings. It characterises the conversions; the tables in
   `README.md` document the same conversions, including which are lossy.
 - `eslint.config.mjs` — flat config spreading the `js` layer of
@@ -55,7 +55,7 @@ older-style JavaScript with no dependencies.
 
 ```sh
 npm ci            # install from package-lock.json
-npm test          # eslint . then node test.js (50 assertions)
+npm test          # eslint . then node test.js (61 assertions)
 npm run lint      # eslint .
 npm run lint:fix  # eslint . --fix
 npm run unit      # tape suite
@@ -64,7 +64,7 @@ npm outdated      # must report no outdated direct dependencies
 ```
 
 `npm test` currently prints 1 `security/detect-unsafe-regex` warning for
-`index.js` (the line 76 code-block pattern) and still exits 0. Leave it:
+`index.js` (the line 162 code-block pattern) and still exits 0. Leave it:
 rewriting that regex changes conversion behaviour and needs its own change
 with tests, not a silent fix. The two table-header regexes that CodeQL
 flagged as `js/redos` have been rewritten without the nested quantifier

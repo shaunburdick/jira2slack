@@ -468,3 +468,73 @@ test('Table Headers: Many || Repetitions Without Trailing ||', (assert) => {
 
     assert.end();
 });
+
+test('JIRA to Slack: Code-like Blocks Keep Contents Literal', (assert) => {
+    assert.equal(
+        J2S.toSlack('{code} --Should not strike-- {code}'),
+        '``` --Should not strike-- ```',
+        'Strikethrough inside code block is not converted'
+    );
+
+    assert.equal(
+        J2S.toSlack('{code}-this should not strike-{code}'),
+        '```-this should not strike-```',
+        'Dashed text inside code block is not converted'
+    );
+
+    assert.equal(
+        J2S.toSlack('{noformat}-should not strike-{noformat}'),
+        '```-should not strike-```',
+        'Strikethrough inside noformat block is not converted'
+    );
+
+    assert.equal(
+        J2S.toSlack('{quote}-should not strike-{quote}'),
+        '```-should not strike-```',
+        'Strikethrough inside quote block is not converted'
+    );
+
+    assert.equal(
+        J2S.toSlack('{code:java}-should not strike-{code}'),
+        '```java-should not strike-```',
+        'Language-tagged code block preserves fence output shape'
+    );
+
+    assert.equal(
+        J2S.toSlack('before -real strike- {code}-code strike-{code} after -also real-'),
+        'before ~real strike~ ```-code strike-``` after ~also real~',
+        'Strikethrough outside code block still converts'
+    );
+
+    assert.equal(
+        J2S.toSlack('{code}-first-{code} middle -real- {code}-second-{code}'),
+        '```-first-``` middle ~real~ ```-second-```',
+        'Separate code blocks are handled independently'
+    );
+
+    assert.equal(
+        J2S.toSlack('{code}[Example|http://example.com]{code}'),
+        '```[Example|http://example.com]```',
+        'Named link inside code block is not converted'
+    );
+
+    assert.equal(
+        J2S.toSlack('{code}{color:red}text{color}{code}'),
+        '```{color:red}text{color}```',
+        'Color markup inside code block is not converted'
+    );
+
+    assert.equal(
+        J2S.toSlack('{code}x{code}-strike- end'),
+        '```x```~strike~ end',
+        'Strikethrough abutting a preceding code block still converts'
+    );
+
+    assert.equal(
+        J2S.toSlack('-strike-{code}x{code} end'),
+        '~strike~```x``` end',
+        'Strikethrough abutting a following code block still converts'
+    );
+
+    assert.end();
+});
