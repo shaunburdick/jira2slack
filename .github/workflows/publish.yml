@@ -28,6 +28,9 @@
             name: Publish Library
             needs: test
             runs-on: ubuntu-latest
+            permissions:
+                contents: read
+                id-token: write
 
             steps:
                 - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,11 +39,16 @@
                     node-version: 22
                     cache: "npm"
                     cache-dependency-path: package-lock.json
+                - name: Use npm Trusted Publishing CLI
+                  run: |
+                    npm install --global npm@11.5.1
+                    node --version
+                    npm --version
+                    node -e 'const [major, minor] = process.versions.node.split(".").map(Number); if (major < 22 || (major === 22 && minor < 14)) process.exit(1)'
+                    test "$(npm --version)" = "11.5.1"
                 - run: npm ci
                 - id: publish
                   uses: JS-DevTools/npm-publish@adb65b3e0d15329b47ad3b279d8b5afd05ef77ad # v4.1.6
-                  with:
-                    token: ${{ secrets.GH_J2S_NPM_TOKEN }}
                 - if: ${{ steps.publish.outputs.type }}
                   run: |
                     echo "Version changed! Published ${{ steps.publish.outputs.type }} version: ${{ steps.publish.outputs.id  }}"

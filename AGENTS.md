@@ -18,9 +18,12 @@ no `src/`, and no tsconfig.
 - `.github/workflows/test.yml` — on push/PR to `main`: Node 22.x/24.x/26.x
   matrix, `npm ci`, `npm test`.
 - `.github/workflows/publish.yml` — on push to `main`: tests, then publishes
-  to npm via JS-DevTools/npm-publish (`GH_J2S_NPM_TOKEN` secret) only when
-  the `package.json` version is not yet on npm. Merging a version bump to
-  `main` is a release; do not bump the version unless the task asks.
+  to npm via JS-DevTools/npm-publish with GitHub Actions OIDC, Node 22.14.0+
+  and npm CLI 11.5.1. The npm package must register trusted publisher owner
+  `shaunburdick`, repo `jira2slack`, workflow filename `publish.yml`. It
+  publishes only when the `package.json` version is not yet on npm. Merging
+  a version bump to `main` is a release; do not bump the version unless the
+  task asks.
 - `CONTRIBUTING.md` — contributor setup and workflow (branch off `main`,
   failing test first, `npm test`, PR against `main`). Keep its commands in
   sync with the scripts in `package.json` and the checks above; the README's
