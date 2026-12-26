@@ -70,7 +70,7 @@ function toSlack (jiraMD) {
         .replace(/\[([^[\]|]+?)\|([^[\]|]+?)\|(smart-link)\]/g, '<$1>')
 
         // Strikethrough
-        .replace(/((\W)-|(^)-)( *)(\S.*?\S)( *)(-(\W)|-($))/gm, '$2$3$4~$5~$6$8')
+        .replace(/(([^\w-])-|(^)-)( *)(\S.*?\S)( *)(-([^\w-])|-($))/gm, '$2$3$4~$5~$6$8')
 
         // Code Block
         .replace(/\{code(:([a-z]+))?\}([^]*)\{code\}/gm, '```$2$3```')
