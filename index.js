@@ -159,7 +159,7 @@ function toSlack (jiraMD) {
         .replace(/(([^\w-])-|(^)-)( *)(\S.*?\S)( *)(-([^\w-])|-($))/gm, '$2$3$4~$5~$6$8')
 
         // Code Block
-        .replace(/\{code(:([a-z]+))?\}([^]*)\{code\}/gm, '```$2$3```')
+        .replace(/(?:\{code\}|\{code:([a-z]+)\})([^]*)\{code\}/gm, '```$1$2```')
 
         // Single Paragraph Blockquote
         .replace(/^bq\.\s+/gm, '> ')
