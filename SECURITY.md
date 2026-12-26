@@ -2,10 +2,10 @@
 
 ## Reporting a vulnerability
 
-Please report security vulnerabilities privately by email to the maintainer
-listed as the author in `package.json`:
+Please report security vulnerabilities privately using GitHub's private
+vulnerability reporting form:
 
-Shaun Burdick <github@shaunburdick.com>
+<https://github.com/shaunburdick/jira2slack/security/advisories/new>
 
 Please do not open a public GitHub issue or pull request for a security
 report.

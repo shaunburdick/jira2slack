@@ -25,13 +25,14 @@ no `src/`, and no tsconfig.
   failing test first, `npm test`, PR against `main`). Keep its commands in
   sync with the scripts in `package.json` and the checks above; the README's
   "Contributing" section is only a pointer to it.
-- `SECURITY.md` — private security reporting by email to the maintainer
-  address published in `package.json` (`github@shaunburdick.com`). GitHub
-  private vulnerability reporting is not enabled for this repo (verify with
-  `gh api repos/shaunburdick/jira2slack/vulnerability-reporting` before
-  linking to it; it returned 404), so do not document it as a channel. Keep
-  the supported-versions line minimal: fixes ship as new npm releases from
-  `main`.
+- `SECURITY.md` — private security reporting via GitHub private
+  vulnerability reporting
+  (<https://github.com/shaunburdick/jira2slack/security/advisories/new>),
+  the channel documented there; the maintainer enables the setting in the
+  repo after this lands on `main`, so the form may 404 until then — do not
+  revert the reporting instructions to the maintainer email in
+  `package.json`. Keep the supported-versions line minimal: fixes ship as
+  new npm releases from `main`.
 
 ## Setup and checks
 
