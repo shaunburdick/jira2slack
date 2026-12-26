@@ -36,16 +36,28 @@
                 - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
                 - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
                   with:
-                    node-version: 22
+                    node-version: 24
                     cache: "npm"
                     cache-dependency-path: package-lock.json
-                - name: Use npm Trusted Publishing CLI
+                - name: Check trusted publishing runtime
                   run: |
-                    npm install --global npm@11.9.0
                     node --version
                     npm --version
-                    node -e 'const [major, minor] = process.versions.node.split(".").map(Number); if (major < 22 || (major === 22 && minor < 14)) process.exit(1)'
-                    test "$(npm --version)" = "11.9.0"
+                    node -e '
+                      const nodeVersion = process.versions.node.split(".").map(Number);
+                      const npmVersion = require("node:child_process")
+                        .execFileSync("npm", ["--version"], { encoding: "utf8" })
+                        .trim()
+                        .split(".")
+                        .map(Number);
+                      const validNpmVersion = npmVersion.length === 3
+                        && npmVersion.every((part) => Number.isInteger(part) && part >= 0);
+                      if (nodeVersion[0] < 22
+                        || (nodeVersion[0] === 22 && nodeVersion[1] < 14)
+                        || !validNpmVersion
+                        || npmVersion[0] < 11
+                        || (npmVersion[0] === 11 && npmVersion[1] < 9)) process.exit(1);
+                    '
                 - run: npm ci
                 - id: publish
                   uses: JS-DevTools/npm-publish@adb65b3e0d15329b47ad3b279d8b5afd05ef77ad # v4.1.6

@@ -18,8 +18,9 @@ no `src/`, and no tsconfig.
 - `.github/workflows/test.yml` — on push/PR to `main`: Node 22.x/24.x/26.x
   matrix, `npm ci`, `npm test`.
 - `.github/workflows/publish.yml` — on push to `main`: tests, then publishes
-  to npm via JS-DevTools/npm-publish with GitHub Actions OIDC, Node 22.14.0+
-  and npm CLI 11.9.0 (bundled `tar` 7.5.7). The npm package must register
+  to npm via JS-DevTools/npm-publish with GitHub Actions OIDC, Node 24, and
+  its bundled npm CLI (checked against Node 22.14.0+ and npm 11.9.0+ floors;
+  no npm CLI version is installed or pinned). The npm package must register
   trusted publisher owner `shaunburdick`, repo `jira2slack`, workflow filename
   `publish.yml`. It publishes only when the `package.json` version is not yet
   on npm. Merging a version bump to `main` is a release; do not bump the
